@@ -1,20 +1,75 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
-import * as db from "../../../../database";
-export default async function AssignmentEditor({
-  params,
+import { useParams, useRouter } from "next/navigation";
+import {
+  emptyAssignment,
+  useAssignmentsStore,
+  type Assignment,
+} from "../../../../store/assignmentsStore";
+
+export default function AssignmentEditor() {
+  const { cid, aid } = useParams<{ cid: string; aid: string }>();
+  const assignments = useAssignmentsStore((state) => state.assignments);
+  const assignment = assignments.find((a) => a._id === aid && a.course === cid);
+  const isNew = aid === "new";
+
+  if (!isNew && !assignment) {
+    return (
+      <div id="wd-assignments-editor">
+        <h2>Assignment not found</h2>
+        <Link href={`/courses/${cid}/assignments`}>Back to Assignments</Link>
+      </div>
+    );
+  }
+
+  return (
+    <AssignmentForm
+      key={`${cid}/${aid}`}
+      cid={cid}
+      isNew={isNew}
+      initialAssignment={assignment ?? { ...emptyAssignment, course: cid }}
+    />
+  );
+}
+
+function AssignmentForm({
+  cid,
+  isNew,
+  initialAssignment,
 }: {
-  params: Promise<{ cid: string; aid: string }>;
+  cid: string;
+  isNew: boolean;
+  initialAssignment: Assignment;
 }) {
-  const { cid, aid } = await params;
-  const assignment = db.assignments.find((a) => a._id === aid);
+  const router = useRouter();
+  const [assignment, setAssignment] = useState<Assignment>({ ...initialAssignment });
+  const addAssignment = useAssignmentsStore((state) => state.addAssignment);
+  const updateAssignment = useAssignmentsStore((state) => state.updateAssignment);
   const field = "w-full rounded border border-neutral-300 bg-white px-3 py-2";
+
+  const save = () => {
+    const savedAssignment = { ...assignment, course: cid };
+    if (isNew) {
+      addAssignment(savedAssignment);
+    } else {
+      updateAssignment(savedAssignment);
+    }
+    router.push(`/courses/${cid}/assignments`);
+  };
   return (
     <div id="wd-assignments-editor" className="max-w-3xl space-y-5">
       <div>
         <label htmlFor="wd-name" className="mb-1 block">
           Assignment Name
         </label>
-        <input id="wd-name" defaultValue={assignment?.title ?? ""} className={field} />
+        <input
+          id="wd-name"
+          value={assignment.title}
+          onChange={(event) => setAssignment({ ...assignment, title: event.target.value })}
+          className={field}
+        />
       </div>
       <div>
         <label htmlFor="wd-description" className="mb-1 block">
@@ -25,7 +80,10 @@ export default async function AssignmentEditor({
           rows={8}
           aria-label="Assignment description"
           className={field}
-          defaultValue={assignment?.description ?? ""}
+          value={assignment.description}
+          onChange={(event) =>
+            setAssignment({ ...assignment, description: event.target.value })
+          }
         />
       </div>
       <div className="grid items-start gap-3 sm:grid-cols-[160px_1fr]">
@@ -34,14 +92,22 @@ export default async function AssignmentEditor({
         </label>
         <input
           id="wd-points"
-          defaultValue={assignment?.points ?? 100}
+          value={assignment.points}
+          onChange={(event) =>
+            setAssignment({ ...assignment, points: Number(event.target.value) })
+          }
           type="number"
           className={field}
         />
         <label htmlFor="wd-group" className="pt-2 sm:text-right">
           Assignment Group
         </label>
-        <select id="wd-group" defaultValue="ASSIGNMENTS" className={field}>
+        <select
+          id="wd-group"
+          value={assignment.group ?? "ASSIGNMENTS"}
+          onChange={(event) => setAssignment({ ...assignment, group: event.target.value })}
+          className={field}
+        >
           <option value="ASSIGNMENTS">ASSIGNMENTS</option>
           <option value="QUIZZES">QUIZZES</option>
           <option value="EXAMS">EXAMS</option>
@@ -52,7 +118,10 @@ export default async function AssignmentEditor({
         </label>
         <select
           id="wd-display-grade-as"
-          defaultValue="Percentage"
+          value={assignment.displayGradeAs ?? "Percentage"}
+          onChange={(event) =>
+            setAssignment({ ...assignment, displayGradeAs: event.target.value })
+          }
           className={field}
         >
           <option value="Percentage">Percentage</option>
@@ -63,7 +132,10 @@ export default async function AssignmentEditor({
         <div className="rounded border border-neutral-300 p-4">
           <select
             id="wd-submission-type"
-            defaultValue="Online"
+            value={assignment.submissionType ?? "Online"}
+            onChange={(event) =>
+              setAssignment({ ...assignment, submissionType: event.target.value })
+            }
             className={field}
           >
             <option value="Online">Online</option>
@@ -71,23 +143,58 @@ export default async function AssignmentEditor({
           <h4 className="my-4 font-semibold">Online Entry Options</h4>
           <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <input id="wd-text-entry" type="checkbox" />
+              <input
+                id="wd-text-entry"
+                type="checkbox"
+                checked={assignment.textEntry ?? false}
+                onChange={(event) =>
+                  setAssignment({ ...assignment, textEntry: event.target.checked })
+                }
+              />
               <label htmlFor="wd-text-entry">Text Entry</label>
             </div>
             <div className="flex items-center gap-2">
-              <input id="wd-website-url" type="checkbox" defaultChecked />
+              <input
+                id="wd-website-url"
+                type="checkbox"
+                checked={assignment.websiteUrl ?? true}
+                onChange={(event) =>
+                  setAssignment({ ...assignment, websiteUrl: event.target.checked })
+                }
+              />
               <label htmlFor="wd-website-url">Website URL</label>
             </div>
             <div className="flex items-center gap-2">
-              <input id="wd-media-recordings" type="checkbox" />
+              <input
+                id="wd-media-recordings"
+                type="checkbox"
+                checked={assignment.mediaRecordings ?? false}
+                onChange={(event) =>
+                  setAssignment({ ...assignment, mediaRecordings: event.target.checked })
+                }
+              />
               <label htmlFor="wd-media-recordings">Media Recordings</label>
             </div>
             <div className="flex items-center gap-2">
-              <input id="wd-student-annotation" type="checkbox" />
+              <input
+                id="wd-student-annotation"
+                type="checkbox"
+                checked={assignment.studentAnnotation ?? false}
+                onChange={(event) =>
+                  setAssignment({ ...assignment, studentAnnotation: event.target.checked })
+                }
+              />
               <label htmlFor="wd-student-annotation">Student Annotation</label>
             </div>
             <div className="flex items-center gap-2">
-              <input id="wd-file-upload" type="checkbox" />
+              <input
+                id="wd-file-upload"
+                type="checkbox"
+                checked={assignment.fileUploads ?? false}
+                onChange={(event) =>
+                  setAssignment({ ...assignment, fileUploads: event.target.checked })
+                }
+              />
               <label htmlFor="wd-file-upload">File Uploads</label>
             </div>
           </div>
@@ -100,7 +207,10 @@ export default async function AssignmentEditor({
             </label>
             <input
               id="wd-assign-to"
-              defaultValue="Everyone"
+              value={assignment.assignTo ?? "Everyone"}
+              onChange={(event) =>
+                setAssignment({ ...assignment, assignTo: event.target.value })
+              }
               className={field}
             />
           </div>
@@ -111,7 +221,8 @@ export default async function AssignmentEditor({
             <input
               id="wd-due-date"
               type="date"
-              defaultValue={assignment?.due}
+              value={assignment.due}
+              onChange={(event) => setAssignment({ ...assignment, due: event.target.value })}
               className={field}
             />
           </div>
@@ -126,7 +237,10 @@ export default async function AssignmentEditor({
               <input
                 id="wd-available-from"
                 type="date"
-                defaultValue={assignment?.available}
+                value={assignment.available}
+                onChange={(event) =>
+                  setAssignment({ ...assignment, available: event.target.value })
+                }
                 className={field}
               />
             </div>
@@ -137,7 +251,15 @@ export default async function AssignmentEditor({
               >
                 Until
               </label>
-              <input id="wd-available-until" type="date" className={field} />
+              <input
+                id="wd-available-until"
+                type="date"
+                value={assignment.availableUntil ?? ""}
+                onChange={(event) =>
+                  setAssignment({ ...assignment, availableUntil: event.target.value })
+                }
+                className={field}
+              />
             </div>
           </div>
         </div>
@@ -150,13 +272,14 @@ export default async function AssignmentEditor({
         >
           Cancel
         </Link>
-        <Link
+        <button
           id="wd-save"
-          href={`/courses/${cid}/assignments`}
+          type="button"
+          onClick={save}
           className="rounded bg-red-600 px-4 py-2 text-white no-underline"
         >
           Save
-        </Link>
+        </button>
       </div>
     </div>
   );

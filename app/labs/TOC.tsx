@@ -26,7 +26,7 @@ export default function TOC() {
   const pathname = usePathname() ?? "";
   return (
     <div id="wd-labs-toc">
-    <ul>
+    <ul className="m-0 flex list-none flex-col gap-1 p-0">
       {LINKS.map((link) => {
         const active = link.match(pathname);
         return (
@@ -34,6 +34,7 @@ export default function TOC() {
             <Link
               href={link.href}
               id={link.id}
+              className="block rounded px-3 py-2 no-underline hover:bg-neutral-100"
               style={active ? activeStyle : undefined}
               aria-current={active ? "page" : undefined}
             >
@@ -44,6 +45,7 @@ export default function TOC() {
       })}
     </ul>
     <p>Zhihao Qian - learning web development</p>
+    <a id="wd-github" href="https://github.com/zqian3-n/webdev-client">My GitHub repository</a>
     </div>
   );
 }

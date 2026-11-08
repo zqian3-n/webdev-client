@@ -1,15 +1,21 @@
+"use client";
+
+import { useState } from "react";
+import { useParams, useRouter } from "next/navigation";
 import { FaPlus, FaSearch } from "react-icons/fa";
 import AssignmentItem from "./AssignmentItem";
-import * as db from "../../../database";
+import { useAssignmentsStore } from "../../../store/assignmentsStore";
 
-export default async function Assignments({
-  params,
-}: {
-  params: Promise<{ cid: string }>;
-}) {
-  const { cid } = await params;
-  const assignments = db.assignments.filter(
-    (assignment) => assignment.course === cid,
+export default function Assignments() {
+  const { cid } = useParams<{ cid: string }>();
+  const router = useRouter();
+  const allAssignments = useAssignmentsStore((state) => state.assignments);
+  const deleteAssignment = useAssignmentsStore((state) => state.deleteAssignment);
+  const [search, setSearch] = useState("");
+  const assignments = allAssignments.filter(
+    (assignment) =>
+      assignment.course === cid &&
+      assignment.title.toLowerCase().includes(search.toLowerCase()),
   );
   return (
     <div id="wd-assignments">
@@ -20,6 +26,8 @@ export default async function Assignments({
             placeholder="Search for Assignments"
             id="wd-search-assignment"
             className="rounded border py-1.5 pr-3 pl-9 text-sm"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
           />
         </div>
         <div className="flex gap-2">
@@ -33,6 +41,7 @@ export default async function Assignments({
           <button
             id="wd-add-assignment"
             type="button"
+            onClick={() => router.push(`/courses/${cid}/assignments/new`)}
             className="inline-flex items-center gap-1 rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
           >
             <FaPlus /> Assignment
@@ -59,6 +68,11 @@ export default async function Assignments({
             aid={assignment._id}
             title={assignment.title}
             details={`Multiple Modules | Not available until ${assignment.available} | Due ${assignment.due} | ${assignment.points} pts`}
+            onDelete={() => {
+              if (window.confirm(`Are you sure you want to remove ${assignment.title}?`)) {
+                deleteAssignment(assignment._id, cid);
+              }
+            }}
           />
         ))}
       </ul>

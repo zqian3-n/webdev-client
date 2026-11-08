@@ -1,40 +1,29 @@
 "use client";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAccountContext } from "./AccountContext";
+
 export default function AccountNavigation() {
-  const pathname = usePathname();
+  const { currentUser } = useAccountContext();
+  const links = currentUser
+    ? (["profile"] as const)
+    : (["signin", "signup"] as const);
+  const pathname = usePathname() ?? "";
   return (
     <div id="wd-account-navigation" className="wd list-group text-lg">
-      <Link
-        href="/account/signin"
-        className={
-          pathname === "/account/signin"
-            ? "list-group-item active"
-            : "list-group-item"
-        }
-      >
-        Signin
-      </Link>
-      <Link
-        href="/account/signup"
-        className={
-          pathname === "/account/signup"
-            ? "list-group-item active"
-            : "list-group-item"
-        }
-      >
-        Signup
-      </Link>
-      <Link
-        href="/account/profile"
-        className={
-          pathname === "/account/profile"
-            ? "list-group-item active"
-            : "list-group-item"
-        }
-      >
-        Profile
-      </Link>
+      {links.map((link) => (
+        <span key={link}>
+          <Link href={`/account/${link}`} className={pathname === `/account/${link}` ? "list-group-item active" : "list-group-item"}>
+            {link === "signin"
+              ? "Signin"
+              : link === "signup"
+                ? "Signup"
+                : "Profile"}
+          </Link>
+          <br />
+        </span>
+      ))}
     </div>
   );
 }

@@ -1,67 +1,73 @@
-import Link from "next/link";
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAccountContext, type User } from "../AccountContext";
 
 export default function Profile() {
+  const [profile, setProfile] = useState<User | null>(null);
+  const { currentUser, setCurrentUser } = useAccountContext();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!currentUser) {
+      router.push("/account/signin");
+      return;
+    }
+    // Chapter 4 keeps a separate editable draft of the context user.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setProfile(currentUser);
+  }, [currentUser, router]);
+
+  const signout = () => {
+    setCurrentUser(null);
+    router.push("/account/signin");
+  };
+
+  if (!currentUser || !profile) return null;
   return (
     <div id="wd-profile-screen" className="max-w-sm">
       <h3 className="mb-3 text-2xl font-semibold">Profile</h3>
       <input
-        defaultValue="alice"
-        placeholder="username"
-        className="wd-username mb-2 w-full rounded border border-neutral-300 px-3 py-2"
-      />
-
-      <input
-        defaultValue="123"
-        placeholder="password"
-        type="password"
-        className="wd-password mb-2 w-full rounded border border-neutral-300 px-3 py-2"
-      />
-
-      <input
-        defaultValue="Alice"
-        placeholder="First Name"
-        id="wd-firstname"
         className="mb-2 w-full rounded border border-neutral-300 px-3 py-2"
+        id="wd-username"
+        value={profile.username}
+        onChange={(e) => setProfile({ ...profile, username: e.target.value })}
       />
-
-      <input
-        defaultValue="Wonderland"
-        placeholder="Last Name"
-        id="wd-lastname"
+      <input id="wd-password" placeholder="password" type="password"
         className="mb-2 w-full rounded border border-neutral-300 px-3 py-2"
-      />
-
-      <input
-        defaultValue="2000-01-01"
-        type="date"
-        id="wd-dob"
+        value={profile.password}
+        onChange={(e) => setProfile({ ...profile, password: e.target.value })} />
+      <input id="wd-firstname" placeholder="First Name"
         className="mb-2 w-full rounded border border-neutral-300 px-3 py-2"
-      />
-
-      <input
-        defaultValue="alice@wonderland"
-        type="email"
-        id="wd-email"
+        value={profile.firstName}
+        onChange={(e) => setProfile({ ...profile, firstName: e.target.value })} />
+      <input id="wd-lastname" placeholder="Last Name"
         className="mb-2 w-full rounded border border-neutral-300 px-3 py-2"
-      />
-
-      <select
+        value={profile.lastName}
+        onChange={(e) => setProfile({ ...profile, lastName: e.target.value })} />
+      <input id="wd-dob" type="date"
         className="mb-2 w-full rounded border border-neutral-300 px-3 py-2"
-        defaultValue="FACULTY"
-        id="wd-role"
-      >
-        <option value="USER">User</option>
-        <option value="ADMIN">Admin</option>
-        <option value="FACULTY">Faculty</option>
-        <option value="STUDENT">Student</option>
+        value={profile.dob ?? ""}
+        onChange={(e) => setProfile({ ...profile, dob: e.target.value })} />
+      <input id="wd-email" placeholder="Email" type="email"
+        className="mb-2 w-full rounded border border-neutral-300 px-3 py-2"
+        value={profile.email}
+        onChange={(e) => setProfile({ ...profile, email: e.target.value })} />
+      <select id="wd-role"
+        className="mb-2 w-full rounded border border-neutral-300 px-3 py-2"
+        value={profile.role}
+        onChange={(e) => setProfile({ ...profile, role: e.target.value })}>
+        <option value="USER">User</option><option value="ADMIN">Admin</option>
+        <option value="FACULTY">Faculty</option><option value="STUDENT">Student</option>
+        <option value="TA">TA</option>
       </select>
-
-      <Link
-        className="block w-full rounded bg-red-600 px-3 py-2 text-center text-white no-underline"
-        href="/account/signin"
-      >
+      <button type="button" id="wd-update-profile"
+        className="mb-2 block w-full rounded bg-blue-600 px-3 py-2 text-white"
+        onClick={() => setCurrentUser(profile)}>Update</button>
+      <button className="block w-full rounded bg-red-600 px-3 py-2 text-white" type="button" onClick={signout} id="wd-signout-btn">
         Sign out
-      </Link>
+      </button>
     </div>
   );
 }
