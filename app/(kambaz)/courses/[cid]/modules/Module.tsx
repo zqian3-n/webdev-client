@@ -1,3 +1,4 @@
+import * as client from "../../client";
 import { useModulesStore, type CourseModule } from "../../../store/modulesStore";
 import ModuleControlButtons from "./ModuleControlButtons";
 import Lesson from "./Lesson";
@@ -15,9 +16,13 @@ export default function Module({
           <input
             className="w-1/2 rounded border border-neutral-300 px-2 py-1 text-base"
             defaultValue={module.name}
-            onChange={(e) => updateModule({ ...module, name: e.target.value })}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") updateModule({ ...module, editing: false });
+            onKeyDown={async (e) => {
+              if (e.key !== "Enter") return;
+              const name = e.currentTarget.value;
+              try {
+                const updatedModule = { ...module, name, editing: false };
+                updateModule(await client.updateModule(updatedModule));
+              } catch { window.alert("Unable to update the module."); }
             }}
             aria-label="Module name"
           />

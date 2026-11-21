@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import * as client from "../../client";
 import { useParams, useRouter } from "next/navigation";
 import { FaPlus, FaSearch } from "react-icons/fa";
 import AssignmentItem from "./AssignmentItem";
@@ -9,6 +10,19 @@ import { useAssignmentsStore } from "../../../store/assignmentsStore";
 export default function Assignments() {
   const { cid } = useParams<{ cid: string }>();
   const router = useRouter();
+  const setAssignments = useAssignmentsStore((state) => state.setAssignments);
+  const [loadedCourse, setLoadedCourse] = useState("");
+  const [loadError, setLoadError] = useState("");
+  useEffect(() => {
+    let active = true;
+    client.findAssignmentsForCourse(cid).then((assignments) => {
+      if (!active) return;
+      setAssignments(assignments);
+      setLoadedCourse(cid);
+      setLoadError("");
+    }).catch(() => { if (active) setLoadError("Unable to load assignments."); });
+    return () => { active = false; };
+  }, [cid, setAssignments]);
   const allAssignments = useAssignmentsStore((state) => state.assignments);
   const deleteAssignment = useAssignmentsStore((state) => state.deleteAssignment);
   const [search, setSearch] = useState("");
@@ -17,6 +31,9 @@ export default function Assignments() {
       assignment.course === cid &&
       assignment.title.toLowerCase().includes(search.toLowerCase()),
   );
+  if (loadError) return <p role="alert">{loadError}</p>;
+  if (loadedCourse !== cid) return <p>Loading assignments…</p>;
+
   return (
     <div id="wd-assignments">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -68,9 +85,12 @@ export default function Assignments() {
             aid={assignment._id}
             title={assignment.title}
             details={`Multiple Modules | Not available until ${assignment.available} | Due ${assignment.due} | ${assignment.points} pts`}
-            onDelete={() => {
+            onDelete={async () => {
               if (window.confirm(`Are you sure you want to remove ${assignment.title}?`)) {
-                deleteAssignment(assignment._id, cid);
+                try {
+                  await client.deleteAssignment(assignment._id);
+                  deleteAssignment(assignment._id, cid);
+                } catch { window.alert("Unable to delete the assignment."); }
               }
             }}
           />

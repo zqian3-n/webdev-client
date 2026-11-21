@@ -1,9 +1,9 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
-import usersJson from "../database/users.json";
+import type usersJson from "../database/users.json";
 
-export type User = (typeof usersJson)[number] & { dob?: string };
+export type User = (typeof usersJson)[number] & { dob?: string; password?: string };
 
 type AccountContextValue = {
   currentUser: User | null;

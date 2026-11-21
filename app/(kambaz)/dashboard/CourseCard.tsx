@@ -1,4 +1,5 @@
 import Link from "next/link";
+import * as client from "../courses/client";
 import Image from "next/image";
 import { useCoursesStore, type Course } from "../store/coursesStore";
 import { useAccountContext } from "../account/AccountContext";
@@ -60,9 +61,12 @@ export default function CourseCard({
             type="button"
             id="wd-delete-course-click"
             className="ms-2 inline-flex items-center justify-center rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
-            onClick={(event) => {
+            onClick={async (event) => {
               event.preventDefault();
-              deleteCourse(course._id);
+              try {
+                await client.deleteCourse(course._id);
+                deleteCourse(course._id);
+              } catch { window.alert("Unable to delete the course."); }
             }}
           >
             Delete
@@ -71,10 +75,17 @@ export default function CourseCard({
             <button
               type="button"
               className={`mt-2 inline-flex items-center justify-center rounded px-3 py-1.5 text-sm font-medium text-white ${enrolled ? "bg-red-600" : "bg-green-600"}`}
-              onClick={(event) => {
+              onClick={async (event) => {
                 event.preventDefault();
-                if (enrolled) unenroll(currentUser._id, course._id);
-                else enroll(currentUser._id, course._id);
+                try {
+                  if (enrolled) {
+                    await client.unenrollFromCourse(course._id);
+                    unenroll(currentUser._id, course._id);
+                  } else {
+                    await client.enrollInCourse(course._id);
+                    enroll(currentUser._id, course._id);
+                  }
+                } catch { window.alert("Unable to change enrollment."); }
               }}
             >
               {enrolled ? "Unenroll" : "Enroll"}

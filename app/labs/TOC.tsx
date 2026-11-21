@@ -14,6 +14,8 @@ const LINKS = [
   { href: "/", id: "wd-kambaz-link", label: "Kambaz", match: () => false },
 ] as const;
 
+const linkStyle = "block rounded px-3 py-2 no-underline hover:bg-neutral-100";
+
 const activeStyle = {
   backgroundColor: "#2563eb",
   color: "white",
@@ -34,7 +36,7 @@ export default function TOC() {
             <Link
               href={link.href}
               id={link.id}
-              className="block rounded px-3 py-2 no-underline hover:bg-neutral-100"
+              className={linkStyle}
               style={active ? activeStyle : undefined}
               aria-current={active ? "page" : undefined}
             >
@@ -46,6 +48,8 @@ export default function TOC() {
     </ul>
     <p>Zhihao Qian - learning web development</p>
     <a id="wd-github" href="https://github.com/zqian3-n/webdev-client">My GitHub repository</a>
+    <a className={linkStyle} id="wd-server-github" href={process.env.NEXT_PUBLIC_SERVER_GITHUB_URL || "https://github.com/zqian3-n/webdev-server"}>Node server GitHub repository</a>
+    <a className={linkStyle} id="wd-server-link" href={process.env.NEXT_PUBLIC_HTTP_SERVER}>Node HTTP server</a>
     </div>
   );
 }

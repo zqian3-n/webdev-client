@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import * as client from "../courses/client";
 import CourseCard from "./CourseCard";
 import {
   emptyCourse,
@@ -17,12 +18,37 @@ export default function Dashboard() {
   const [course, setCourse] = useState<Course>(emptyCourse);
   const { currentUser } = useAccountContext();
   const enrollments = useEnrollmentsStore((state) => state.enrollments);
+  const enroll = useEnrollmentsStore((state) => state.enroll);
+  const [error, setError] = useState("");
   const [showAllCourses, setShowAllCourses] = useState(false);
   const visibleCourses = currentUser && !showAllCourses
     ? courses.filter((c) =>
         enrollments.some((e) => e.user === currentUser._id && e.course === c._id),
       )
     : courses;
+
+  const onAdd = async () => {
+    if (!currentUser) {
+      setError("Sign in to add a course.");
+      return;
+    }
+    try {
+      const newCourse = await client.createCourse(course);
+      addCourse(newCourse);
+      enroll(currentUser._id, newCourse._id);
+      setError("");
+    } catch {
+      setError("Unable to add the course.");
+    }
+  };
+  const onUpdate = async () => {
+    try {
+      updateCourse(await client.updateCourse(course));
+      setError("");
+    } catch {
+      setError("Select a course to edit, then try again.");
+    }
+  };
 
   return (
     <div id="wd-dashboard">
@@ -39,13 +65,14 @@ export default function Dashboard() {
         </button>
       </div>
       <hr />
+      {error && <p role="alert">{error}</p>}
       <h5 className="flex flex-wrap items-center gap-2">
         New Course
         <button
           type="button"
           className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white"
           id="wd-add-new-course-click"
-          onClick={() => addCourse(course)}
+          onClick={onAdd}
         >
           Add
         </button>
@@ -53,7 +80,7 @@ export default function Dashboard() {
           type="button"
           className="rounded bg-yellow-400 px-3 py-1.5 text-sm font-medium"
           id="wd-update-course-click"
-          onClick={() => updateCourse(course)}
+          onClick={onUpdate}
         >
           Update
         </button>
