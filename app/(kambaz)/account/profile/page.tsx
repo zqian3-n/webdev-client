@@ -44,7 +44,7 @@ export default function Profile() {
       />
       <input id="wd-password" placeholder="password" type="password"
         className="mb-2 w-full rounded border border-neutral-300 px-3 py-2"
-        value={profile.password}
+        value={profile.password ?? ""}
         onChange={(e) => setProfile({ ...profile, password: e.target.value })} />
       <input id="wd-firstname" placeholder="First Name"
         className="mb-2 w-full rounded border border-neutral-300 px-3 py-2"
@@ -56,7 +56,7 @@ export default function Profile() {
         onChange={(e) => setProfile({ ...profile, lastName: e.target.value })} />
       <input id="wd-dob" type="date"
         className="mb-2 w-full rounded border border-neutral-300 px-3 py-2"
-        value={profile.dob ?? ""}
+        value={profile.dob?.slice(0, 10) ?? ""}
         onChange={(e) => setProfile({ ...profile, dob: e.target.value })} />
       <input id="wd-email" placeholder="Email" type="email"
         className="mb-2 w-full rounded border border-neutral-300 px-3 py-2"

@@ -26,6 +26,9 @@ export default function Labs() {
         <li>
           <Link href="/labs/lab5">Lab 5</Link>
         </li>
+        <li>
+          <Link href="/labs/lab6">Lab 6: MongoDB</Link>
+        </li>
       </ul>
       {/* The shared TOC already supplies wd-kambaz-link on this page. */}
       <Link href="/">Kambaz</Link>

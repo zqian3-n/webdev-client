@@ -110,7 +110,7 @@ export default function Dashboard() {
       <input
         type="date"
         className="mb-3 block w-full max-w-xl rounded border border-neutral-300 px-3 py-1.5"
-        value={course.startDate}
+        value={course.startDate?.slice(0, 10) ?? ""}
         onChange={(e) => setCourse({ ...course, startDate: e.target.value })}
         id="wd-course-start-date"
         aria-label="Course start date"

@@ -78,3 +78,11 @@ export const enrollInCourse = async (courseId: string) => {
 export const unenrollFromCourse = async (courseId: string) => {
   await axiosWithCredentials.delete(USERS_API + "/current/courses/" + courseId);
 };
+export const findUsersForCourse = async (courseId: string) => {
+  const response = await axiosWithCredentials.get(`${COURSES_API}/${courseId}/users`);
+  return response.data;
+};
+export const createUserForCourse = async (courseId: string, user: unknown) => {
+  const response = await axiosWithCredentials.post(`${COURSES_API}/${courseId}/users`, user);
+  return response.data;
+};

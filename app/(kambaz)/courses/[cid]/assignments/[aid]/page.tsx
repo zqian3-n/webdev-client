@@ -243,7 +243,7 @@ function AssignmentForm({
             <input
               id="wd-due-date"
               type="date"
-              value={assignment.due}
+              value={assignment.due?.slice(0, 10) ?? ""}
               onChange={(event) => setAssignment({ ...assignment, due: event.target.value })}
               className={field}
             />
@@ -259,7 +259,7 @@ function AssignmentForm({
               <input
                 id="wd-available-from"
                 type="date"
-                value={assignment.available}
+                value={assignment.available?.slice(0, 10) ?? ""}
                 onChange={(event) =>
                   setAssignment({ ...assignment, available: event.target.value })
                 }
@@ -276,7 +276,7 @@ function AssignmentForm({
               <input
                 id="wd-available-until"
                 type="date"
-                value={assignment.availableUntil ?? ""}
+                value={assignment.availableUntil?.slice(0, 10) ?? ""}
                 onChange={(event) =>
                   setAssignment({ ...assignment, availableUntil: event.target.value })
                 }
