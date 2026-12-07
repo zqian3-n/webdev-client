@@ -27,6 +27,10 @@ export default function Signup() {
   return (
     <div id="wd-signup-screen" className="max-w-sm">
       <h3 className="mb-3 text-2xl font-semibold">Sign up</h3>
+      <p className="mb-3 text-sm">
+        Use fictional profile details and a password you do not use elsewhere.
+        Other visitors can edit or remove entries in the shared classroom directory.
+      </p>
       {error && <p role="alert">{error}</p>}
       <input
         className="mb-2 w-full rounded border border-neutral-300 px-3 py-2"
